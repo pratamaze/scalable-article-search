@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/apperror"
-	"github.com/pratamaze/golang-backend-architecture/internal/entity"
+	"github.com/pratamaze/scalable-search-engine/internal/apperror"
+	"github.com/pratamaze/scalable-search-engine/internal/entity"
 	"gorm.io/gorm"
 )
 

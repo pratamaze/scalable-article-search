@@ -5,9 +5,9 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"github.com/pratamaze/golang-backend-architecture/internal/apperror"
-	"github.com/pratamaze/golang-backend-architecture/internal/model"
-	"github.com/pratamaze/golang-backend-architecture/internal/usecase"
+	"github.com/pratamaze/scalable-search-engine/internal/apperror"
+	"github.com/pratamaze/scalable-search-engine/internal/model"
+	"github.com/pratamaze/scalable-search-engine/internal/usecase"
 )
 
 // ArticleController translates article HTTP requests to use case calls.

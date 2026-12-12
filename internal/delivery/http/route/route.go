@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	deliveryhttp "github.com/pratamaze/golang-backend-architecture/internal/delivery/http"
+	deliveryhttp "github.com/pratamaze/scalable-search-engine/internal/delivery/http"
 )
 
 // Register adds all HTTP routes to engine.

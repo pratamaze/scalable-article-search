@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/model"
+	"github.com/pratamaze/scalable-search-engine/internal/model"
 	kafka "github.com/segmentio/kafka-go"
 )
 

@@ -8,9 +8,9 @@ import (
 
 	validator "github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
-	"github.com/pratamaze/golang-backend-architecture/internal/apperror"
-	"github.com/pratamaze/golang-backend-architecture/internal/model"
-	"github.com/pratamaze/golang-backend-architecture/internal/model/converter"
+	"github.com/pratamaze/scalable-search-engine/internal/apperror"
+	"github.com/pratamaze/scalable-search-engine/internal/model"
+	"github.com/pratamaze/scalable-search-engine/internal/model/converter"
 )
 
 const articleCacheTTL = 5 * time.Minute

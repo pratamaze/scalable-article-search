@@ -3,7 +3,7 @@ package repository
 import (
 	"time"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/entity"
+	"github.com/pratamaze/scalable-search-engine/internal/entity"
 )
 
 type articleRecord struct {

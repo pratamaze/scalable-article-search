@@ -3,8 +3,8 @@ package usecase
 import (
 	"context"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/model"
-	"github.com/pratamaze/golang-backend-architecture/internal/model/converter"
+	"github.com/pratamaze/scalable-search-engine/internal/model"
+	"github.com/pratamaze/scalable-search-engine/internal/model/converter"
 )
 
 // AuthorUsecase reads authors for other application use cases.

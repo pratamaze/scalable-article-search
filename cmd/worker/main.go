@@ -8,8 +8,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/config"
-	deliverymessaging "github.com/pratamaze/golang-backend-architecture/internal/delivery/messaging"
+	"github.com/pratamaze/scalable-search-engine/internal/config"
+	deliverymessaging "github.com/pratamaze/scalable-search-engine/internal/delivery/messaging"
 )
 
 func main() {

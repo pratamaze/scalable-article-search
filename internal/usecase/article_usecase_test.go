@@ -9,9 +9,9 @@ import (
 	"time"
 
 	validator "github.com/go-playground/validator/v10"
-	"github.com/pratamaze/golang-backend-architecture/internal/apperror"
-	"github.com/pratamaze/golang-backend-architecture/internal/entity"
-	"github.com/pratamaze/golang-backend-architecture/internal/model"
+	"github.com/pratamaze/scalable-search-engine/internal/apperror"
+	"github.com/pratamaze/scalable-search-engine/internal/entity"
+	"github.com/pratamaze/scalable-search-engine/internal/model"
 )
 
 func TestArticleUsecaseCreateInvalidInput(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/pratamaze/golang-backend-architecture/internal/apperror"
+	"github.com/pratamaze/scalable-search-engine/internal/apperror"
 )
 
 type errorBody struct {

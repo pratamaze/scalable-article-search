@@ -8,11 +8,11 @@ import (
 	"testing"
 
 	"github.com/go-playground/validator/v10"
-	"github.com/pratamaze/golang-backend-architecture/internal/config"
-	"github.com/pratamaze/golang-backend-architecture/internal/gateway/cache"
-	messaginggateway "github.com/pratamaze/golang-backend-architecture/internal/gateway/messaging"
-	"github.com/pratamaze/golang-backend-architecture/internal/repository"
-	"github.com/pratamaze/golang-backend-architecture/internal/usecase"
+	"github.com/pratamaze/scalable-search-engine/internal/config"
+	"github.com/pratamaze/scalable-search-engine/internal/gateway/cache"
+	messaginggateway "github.com/pratamaze/scalable-search-engine/internal/gateway/messaging"
+	"github.com/pratamaze/scalable-search-engine/internal/repository"
+	"github.com/pratamaze/scalable-search-engine/internal/usecase"
 	"gorm.io/gorm"
 )
 

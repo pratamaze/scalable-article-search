@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/model"
+	"github.com/pratamaze/scalable-search-engine/internal/model"
 )
 
 // NoopCache disables caching while preserving the cache port contract.

@@ -8,13 +8,13 @@ import (
 	"net/http"
 	"os"
 
-	deliveryhttp "github.com/pratamaze/golang-backend-architecture/internal/delivery/http"
-	"github.com/pratamaze/golang-backend-architecture/internal/delivery/http/middleware"
-	"github.com/pratamaze/golang-backend-architecture/internal/delivery/http/route"
-	"github.com/pratamaze/golang-backend-architecture/internal/gateway/cache"
-	messaginggateway "github.com/pratamaze/golang-backend-architecture/internal/gateway/messaging"
-	"github.com/pratamaze/golang-backend-architecture/internal/repository"
-	"github.com/pratamaze/golang-backend-architecture/internal/usecase"
+	deliveryhttp "github.com/pratamaze/scalable-search-engine/internal/delivery/http"
+	"github.com/pratamaze/scalable-search-engine/internal/delivery/http/middleware"
+	"github.com/pratamaze/scalable-search-engine/internal/delivery/http/route"
+	"github.com/pratamaze/scalable-search-engine/internal/gateway/cache"
+	messaginggateway "github.com/pratamaze/scalable-search-engine/internal/gateway/messaging"
+	"github.com/pratamaze/scalable-search-engine/internal/repository"
+	"github.com/pratamaze/scalable-search-engine/internal/usecase"
 )
 
 // Application owns the HTTP server and infrastructure resources.

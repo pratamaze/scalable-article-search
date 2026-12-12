@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/pratamaze/golang-backend-architecture/internal/config"
+	"github.com/pratamaze/scalable-search-engine/internal/config"
 )
 
 func main() {

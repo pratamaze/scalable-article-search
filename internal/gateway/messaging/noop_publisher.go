@@ -3,7 +3,7 @@ package messaging
 import (
 	"context"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/model"
+	"github.com/pratamaze/scalable-search-engine/internal/model"
 )
 
 // NoopPublisher discards events while Kafka is disabled.

@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/apperror"
+	"github.com/pratamaze/scalable-search-engine/internal/apperror"
 	kafka "github.com/segmentio/kafka-go"
 )
 

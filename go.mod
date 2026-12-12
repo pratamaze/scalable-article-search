@@ -1,4 +1,4 @@
-module github.com/pratamaze/golang-backend-architecture
+module github.com/pratamaze/scalable-search-engine
 
 go 1.27
 

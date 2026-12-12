@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/pratamaze/golang-backend-architecture/internal/entity"
-	"github.com/pratamaze/golang-backend-architecture/internal/model"
+	"github.com/pratamaze/scalable-search-engine/internal/entity"
+	"github.com/pratamaze/scalable-search-engine/internal/model"
 )
 
 // Transactor runs a function in a transaction.
