@@ -21,7 +21,7 @@ func newIntegrationArticleUsecase(t *testing.T) (*usecase.ArticleUsecase, *gorm.
 
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
-		databaseURL = "postgres://app:app@localhost:5432/app?sslmode=disable"
+		t.Fatal("DATABASE_URL must be set (for example: postgres://user:password@host:5432/database?sslmode=disable)")
 	}
 	db, closeDatabase, err := config.OpenDatabase(context.Background(), config.DatabaseConfig{
 		URL:             databaseURL,
