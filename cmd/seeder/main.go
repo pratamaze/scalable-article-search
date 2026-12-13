@@ -21,6 +21,8 @@ func main() {
 		seed(os.Args[2:])
 	case "daily":
 		runDaily(os.Args[2:])
+	case "edit":
+		runEdit(os.Args[2:])
 	default:
 		printUsage()
 		os.Exit(2)
@@ -110,5 +112,5 @@ func seed(args []string) {
 }
 
 func printUsage() {
-	fmt.Fprintln(os.Stderr, "Usage: seeder <seed|daily> [flags]")
+	fmt.Fprintln(os.Stderr, "Usage: seeder <seed|daily|edit> [flags]")
 }
