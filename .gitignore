@@ -38,3 +38,6 @@ go.work.sum
 # Operating system files
 .DS_Store
 .github/modernize/
+
+# AI context / local documentation
+/docs/adr/
