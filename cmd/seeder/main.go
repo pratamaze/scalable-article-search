@@ -37,7 +37,7 @@ func seed(args []string) {
 	authors := flags.Int("authors", 5000, "number of authors to generate")
 	seedValue := flags.Int64("seed", 42, "random seed")
 	flags.Usage = func() {
-		fmt.Fprintln(flags.Output(), "Usage: seeder seed [--rows N] [--authors N] [--seed N]")
+		_, _ = fmt.Fprintln(flags.Output(), "Usage: seeder seed [--rows N] [--authors N] [--seed N]")
 		flags.PrintDefaults()
 	}
 
@@ -45,7 +45,7 @@ func seed(args []string) {
 		os.Exit(2)
 	}
 	if *rows <= 0 || *authors <= 0 {
-		fmt.Fprintln(os.Stderr, "--rows and --authors must be greater than zero")
+		_, _ = fmt.Fprintln(os.Stderr, "--rows and --authors must be greater than zero")
 		os.Exit(2)
 	}
 
@@ -112,5 +112,5 @@ func seed(args []string) {
 }
 
 func printUsage() {
-	fmt.Fprintln(os.Stderr, "Usage: seeder <seed|daily|edit> [flags]")
+	_, _ = fmt.Fprintln(os.Stderr, "Usage: seeder <seed|daily|edit> [flags]")
 }

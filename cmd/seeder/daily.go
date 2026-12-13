@@ -19,14 +19,14 @@ func runDaily(args []string) {
 	rows := flags.Int("rows", 200000, "number of articles to generate")
 	seedValue := flags.Int64("seed", 1, "random seed")
 	flags.Usage = func() {
-		fmt.Fprintln(flags.Output(), "Usage: seeder daily [--rows N] [--seed N]")
+		_, _ = fmt.Fprintln(flags.Output(), "Usage: seeder daily [--rows N] [--seed N]")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
 		os.Exit(2)
 	}
 	if *rows <= 0 {
-		fmt.Fprintln(os.Stderr, "--rows must be greater than zero")
+		_, _ = fmt.Fprintln(os.Stderr, "--rows must be greater than zero")
 		os.Exit(2)
 	}
 

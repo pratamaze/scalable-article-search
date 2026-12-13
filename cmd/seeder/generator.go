@@ -55,15 +55,7 @@ func generateBody(r *rand.Rand, mode languageMode) string {
 }
 
 func generateArticle(r *rand.Rand, picker authorPicker, start, end time.Time) articleRow {
-	mode := idOnly
-	switch value := r.Intn(10); {
-	case value < 4:
-		mode = idOnly
-	case value < 8:
-		mode = enOnly
-	default:
-		mode = mixed
-	}
+	mode := randomLanguageMode(r)
 
 	createdAt := start
 	if end.After(start) {
@@ -75,6 +67,17 @@ func generateArticle(r *rand.Rand, picker authorPicker, start, end time.Time) ar
 		Title:     generateTitle(r, mode),
 		Body:      generateBody(r, mode),
 		CreatedAt: createdAt,
+	}
+}
+
+func randomLanguageMode(r *rand.Rand) languageMode {
+	switch value := r.Intn(10); {
+	case value < 4:
+		return idOnly
+	case value < 8:
+		return enOnly
+	default:
+		return mixed
 	}
 }
 

@@ -17,14 +17,14 @@ func runEdit(args []string) {
 	rows := flags.Int("rows", 1000, "number of articles to edit")
 	seedValue := flags.Int64("seed", 1, "random seed")
 	flags.Usage = func() {
-		fmt.Fprintln(flags.Output(), "Usage: seeder edit [--rows N] [--seed N]")
+		_, _ = fmt.Fprintln(flags.Output(), "Usage: seeder edit [--rows N] [--seed N]")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
 		os.Exit(2)
 	}
 	if *rows <= 0 {
-		fmt.Fprintln(os.Stderr, "--rows must be greater than zero")
+		_, _ = fmt.Fprintln(os.Stderr, "--rows must be greater than zero")
 		os.Exit(2)
 	}
 
@@ -51,15 +51,7 @@ func runEdit(args []string) {
 	updated := 0
 	for range *rows {
 		id := *minID + r.Int63n(*maxID-*minID+1)
-		mode := idOnly
-		switch value := r.Intn(10); {
-		case value < 4:
-			mode = idOnly
-		case value < 8:
-			mode = enOnly
-		default:
-			mode = mixed
-		}
+		mode := randomLanguageMode(r)
 
 		tag, err := pool.Exec(ctx, "UPDATE articles SET title = $2, body = $3, updated_at = now() WHERE id = $1", id, generateTitle(r, mode), generateBody(r, mode))
 		if err != nil {
