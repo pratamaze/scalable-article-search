@@ -1,9 +1,11 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log/slog"
+	"math/rand"
 	"os"
 )
 
@@ -37,6 +39,33 @@ func seed(args []string) {
 	}
 
 	slog.Info("seeder configuration", "rows", *rows, "authors", *authors, "seed", *seedValue)
+
+	ctx := context.Background()
+	pool, err := connect(ctx)
+	if err != nil {
+		slog.Error("connect database", "error", err)
+		os.Exit(1)
+	}
+	defer pool.Close()
+
+	r := rand.New(rand.NewSource(*seedValue))
+	namePoolSize := *authors / 2
+	if namePoolSize == 0 {
+		namePoolSize = 1
+	}
+	namePool := buildNamePool(r, namePoolSize)
+	set, err := insertAuthors(ctx, pool, r, *authors, namePool)
+	if err != nil {
+		slog.Error("insert authors", "error", err)
+		os.Exit(1)
+	}
+
+	var distinctNames int
+	if err := pool.QueryRow(ctx, "SELECT count(DISTINCT name) FROM authors").Scan(&distinctNames); err != nil {
+		slog.Error("count distinct author names", "error", err)
+		os.Exit(1)
+	}
+	slog.Info("authors inserted", "count", len(set.OtherIDs)+1, "distinct_names", distinctNames)
 }
 
 func printUsage() {
