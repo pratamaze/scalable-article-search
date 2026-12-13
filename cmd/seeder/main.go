@@ -92,6 +92,13 @@ func seed(args []string) {
 		slog.Error("insert articles", "error", err)
 		os.Exit(1)
 	}
+
+	analyzeStartedAt := time.Now()
+	if _, err := pool.Exec(ctx, "ANALYZE articles"); err != nil {
+		slog.Error("analyze articles", "error", err)
+		os.Exit(1)
+	}
+	slog.Info("articles analyzed", "duration", time.Since(analyzeStartedAt))
 }
 
 func printUsage() {
