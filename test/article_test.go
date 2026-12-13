@@ -46,6 +46,14 @@ func TestArticleIntegrationCreateGetUpdate(t *testing.T) {
 	if updated.Title != "updated integration title" || updated.UpdatedAt.IsZero() {
 		t.Fatalf("unexpected updated article: %#v", updated)
 	}
+
+	reloaded, err := articles.GetByID(context.Background(), article.ID)
+	if err != nil {
+		t.Fatalf("get updated article: %v", err)
+	}
+	if reloaded.Content != "updated integration content" {
+		t.Fatalf("unexpected updated content: %q", reloaded.Content)
+	}
 }
 
 func TestArticleIntegrationTransactionRollback(t *testing.T) {
