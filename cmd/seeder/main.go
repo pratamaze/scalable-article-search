@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"math/rand"
 	"os"
+	"time"
 )
 
 func main() {
@@ -66,6 +67,31 @@ func seed(args []string) {
 		os.Exit(1)
 	}
 	slog.Info("authors inserted", "count", len(set.OtherIDs)+1, "distinct_names", distinctNames)
+
+	picker, err := newAuthorPicker(set)
+	if err != nil {
+		slog.Error("create author picker", "error", err)
+		os.Exit(1)
+	}
+
+	var hasArticles bool
+	if err := pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM articles)").Scan(&hasArticles); err != nil {
+		slog.Error("check articles table", "error", err)
+		os.Exit(1)
+	}
+	if hasArticles {
+		slog.Error("insert articles", "error", "articles table is not empty")
+		os.Exit(1)
+	}
+
+	end := time.Now()
+	start := end.AddDate(0, 0, -250)
+	if err := insertArticles(ctx, pool, *rows, func() articleRow {
+		return generateArticle(r, picker, start, end)
+	}); err != nil {
+		slog.Error("insert articles", "error", err)
+		os.Exit(1)
+	}
 }
 
 func printUsage() {
