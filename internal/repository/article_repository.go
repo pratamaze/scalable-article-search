@@ -58,7 +58,7 @@ func (r *ArticleRepository) Update(ctx context.Context, article *entity.Article)
 	now := time.Now().UTC()
 	result := Conn(ctx, r.db).Model(&articleRecord{}).Where("id = ?", article.ID).Updates(map[string]any{
 		"title":      article.Title,
-		"content":    article.Content,
+		"body":       article.Content,
 		"updated_at": now,
 	})
 	if result.Error != nil {

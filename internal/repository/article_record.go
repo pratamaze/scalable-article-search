@@ -10,7 +10,7 @@ type articleRecord struct {
 	ID        int64     `gorm:"primaryKey"`
 	AuthorID  int64     `gorm:"not null"`
 	Title     string    `gorm:"size:200;not null"`
-	Content   string    `gorm:"not null"`
+	Content   string    `gorm:"column:body;not null"`
 	CreatedAt time.Time `gorm:"not null"`
 	UpdatedAt time.Time `gorm:"not null"`
 }
