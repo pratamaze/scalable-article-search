@@ -38,6 +38,8 @@ components:
     in: internal/apperror
   integration_test:
     in: test
+  seeder:
+    in: cmd/seeder
 
 deps:
   cmd_api:
@@ -107,3 +109,5 @@ deps:
     anyVendorDeps: true
   integration_test:
     anyProjectDeps: true
+  seeder:
+    anyVendorDeps: true
