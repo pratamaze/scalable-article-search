@@ -26,6 +26,9 @@ migrate-up:
 migrate-down:
 	$(MIGRATE) -database "$(DATABASE_URL)" -path db/migrations down 1
 
+psql:
+	docker compose exec postgres psql -U $(DB_USER) -d $(DB_NAME)
+
 # Application
 run:
 	go run ./cmd/api
@@ -38,7 +41,8 @@ test:
 	go test ./...
 
 test-integration:
-	go test -tags=integration ./test/...
+# 	go test -tags=integration ./test/...
+	go test -count=1 -tags=integration -v ./test/...
 
 # Development tools
 install-tools:
