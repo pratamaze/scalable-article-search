@@ -4,9 +4,26 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/pratamaze/scalable-search-engine/internal/infrastructure/database"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
+
+// OpenPool delegates native PostgreSQL connection setup to infrastructure.
+// OpenDatabase remains available while the repositories and tests are ported.
+func OpenPool(ctx context.Context, config DatabaseConfig) (*pgxpool.Pool, func() error, error) {
+	pool, err := database.Open(ctx, database.Config{
+		URL:             config.URL,
+		MaxOpenConns:    config.MaxOpenConns,
+		MaxIdleConns:    config.MaxIdleConns,
+		ConnMaxLifetime: config.ConnMaxLifetime,
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	return pool, func() error { pool.Close(); return nil }, nil
+}
 
 // OpenDatabase opens PostgreSQL, validates the connection, and configures its pool.
 func OpenDatabase(ctx context.Context, config DatabaseConfig) (*gorm.DB, func() error, error) {
