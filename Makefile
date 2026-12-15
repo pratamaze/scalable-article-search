@@ -7,7 +7,7 @@ GOBIN ?= $(shell go env GOPATH)/bin
 GOLANGCI_LINT ?= $(GOBIN)/golangci-lint
 GO_ARCH_LINT ?= $(GOBIN)/go-arch-lint
 
-.PHONY: up up-all down migrate-up migrate-down run worker test test-integration install-tools lint
+.PHONY: up up-all down os-health os-indices migrate-up migrate-down run worker test test-integration install-tools lint
 
 # Infrastructure
 up:
@@ -18,6 +18,12 @@ up-all:
 
 down:
 	docker compose down
+
+os-health:
+	curl 'localhost:9200/_cluster/health?pretty'
+
+os-indices:
+	curl 'localhost:9200/_cat/indices?v'
 
 # Database migrations
 migrate-up:
