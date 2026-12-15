@@ -25,6 +25,16 @@ func OpenPool(ctx context.Context, config DatabaseConfig) (*pgxpool.Pool, func()
 	return pool, func() error { pool.Close(); return nil }, nil
 }
 
+// NewPoolReadinessCheck checks PostgreSQL availability through the native pool.
+func NewPoolReadinessCheck(pool *pgxpool.Pool) func(context.Context) error {
+	return func(ctx context.Context) error {
+		if err := pool.Ping(ctx); err != nil {
+			return fmt.Errorf("ping database: %w", err)
+		}
+		return nil
+	}
+}
+
 // OpenDatabase opens PostgreSQL, validates the connection, and configures its pool.
 func OpenDatabase(ctx context.Context, config DatabaseConfig) (*gorm.DB, func() error, error) {
 	db, err := gorm.Open(postgres.Open(config.URL), &gorm.Config{})

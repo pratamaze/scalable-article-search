@@ -32,14 +32,14 @@ func NewApplication(ctx context.Context) (*Application, error) {
 	}
 
 	logger := NewLogger(os.Stdout, config.LogLevel)
-	db, closeDatabase, err := OpenDatabase(ctx, config.Database)
+	db, closeDatabase, err := OpenPool(ctx, config.Database)
 	if err != nil {
 		return nil, err
 	}
 	closers := []func() error{closeDatabase}
 
-	authorRepository := repository.NewAuthorRepository(db)
-	articleRepository := repository.NewArticleRepository(db)
+	authorRepository := repository.NewPGXAuthorRepository(db)
+	articleRepository := repository.NewPGXArticleRepository(db)
 	authorUsecase := usecase.NewAuthorUsecase(authorRepository)
 
 	articleCache := usecase.ArticleCache(cache.NewNoopCache())
@@ -59,7 +59,7 @@ func NewApplication(ctx context.Context) (*Application, error) {
 	articleUsecase := usecase.NewArticleUsecase(
 		articleRepository,
 		authorUsecase,
-		repository.NewTransactor(db),
+		repository.NewPGXTransactor(db),
 		articleCache,
 		articlePublisher,
 		NewValidator(),
@@ -68,7 +68,7 @@ func NewApplication(ctx context.Context) (*Application, error) {
 
 	engine := NewGin()
 	engine.Use(middleware.RequestID(logger))
-	route.Register(engine, deliveryhttp.NewArticleController(articleUsecase), NewReadinessCheck(db))
+	route.Register(engine, deliveryhttp.NewArticleController(articleUsecase), NewPoolReadinessCheck(db))
 
 	return &Application{
 		Server: &http.Server{
