@@ -3,10 +3,27 @@ package repository
 import (
 	"context"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"gorm.io/gorm"
 )
 
 type txKey struct{}
+
+// PGXConnection is the SQL execution surface shared by pools and transactions.
+type PGXConnection interface {
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
+// PGXConn returns the active native transaction, or db when there is none.
+func PGXConn(ctx context.Context, db *pgxpool.Pool) PGXConnection {
+	if tx, ok := ctx.Value(txKey{}).(pgx.Tx); ok {
+		return tx
+	}
+	return db
+}
 
 // Transactor manages database transactions and joins nested calls.
 type Transactor struct {

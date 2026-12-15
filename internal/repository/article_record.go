@@ -3,8 +3,15 @@ package repository
 import (
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/pratamaze/scalable-search-engine/internal/entity"
 )
+
+func scanArticle(row pgx.Row) (articleRecord, error) {
+	var record articleRecord
+	err := row.Scan(&record.ID, &record.AuthorID, &record.Title, &record.Content, &record.CreatedAt, &record.UpdatedAt)
+	return record, err
+}
 
 type articleRecord struct {
 	ID        int64     `gorm:"primaryKey"`
