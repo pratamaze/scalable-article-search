@@ -12,6 +12,8 @@ components:
     in: cmd/worker
   config:
     in: internal/config
+  infrastructure_database:
+    in: internal/infrastructure/database
   delivery_http:
     in: internal/delivery/http
   delivery_http_middleware:
@@ -53,6 +55,7 @@ deps:
     mayDependOn:
       - config
       - delivery_http
+      - infrastructure_database
       - delivery_http_middleware
       - delivery_http_route
       - gateway_cache
@@ -108,6 +111,14 @@ deps:
   apperror:
     anyVendorDeps: true
   integration_test:
-    anyProjectDeps: true
+    mayDependOn:
+      - config
+      - gateway_cache
+      - gateway_messaging
+      - repository
+      - usecase
+      - entity
+      - model
+      - apperror
   seeder:
     anyVendorDeps: true
