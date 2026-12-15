@@ -1,5 +1,17 @@
 
 services:
+  # Local development only: security is disabled.
+  opensearch:
+    image: opensearchproject/opensearch:2
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+      - cluster.routing.allocation.disk.threshold_enabled=false
+    ports: ["9200:9200"]
+    volumes: [osdata:/usr/share/opensearch/data]
+
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -48,3 +60,4 @@ services:
 
 volumes:
   postgres_data:
+  osdata:
