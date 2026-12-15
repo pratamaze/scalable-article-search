@@ -7,13 +7,9 @@ import (
 )
 
 type authorRecord struct {
-	ID        int64     `gorm:"primaryKey"`
-	Name      string    `gorm:"not null"`
-	CreatedAt time.Time `gorm:"not null"`
-}
-
-func (authorRecord) TableName() string {
-	return "authors"
+	ID        int64
+	Name      string
+	CreatedAt time.Time
 }
 
 func toAuthorEntity(record authorRecord) entity.Author {

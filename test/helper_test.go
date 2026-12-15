@@ -8,15 +8,15 @@ import (
 	"testing"
 
 	"github.com/go-playground/validator/v10"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/pratamaze/scalable-search-engine/internal/config"
 	"github.com/pratamaze/scalable-search-engine/internal/gateway/cache"
 	messaginggateway "github.com/pratamaze/scalable-search-engine/internal/gateway/messaging"
 	"github.com/pratamaze/scalable-search-engine/internal/repository"
 	"github.com/pratamaze/scalable-search-engine/internal/usecase"
-	"gorm.io/gorm"
 )
 
-func newIntegrationArticleUsecase(t *testing.T) (*usecase.ArticleUsecase, *gorm.DB, *repository.Transactor) {
+func newIntegrationArticleUsecase(t *testing.T) (*usecase.ArticleUsecase, *pgxpool.Pool, *repository.Transactor) {
 	t.Helper()
 
 	databaseURL := os.Getenv("DATABASE_URL")
@@ -52,12 +52,12 @@ func newIntegrationArticleUsecase(t *testing.T) (*usecase.ArticleUsecase, *gorm.
 	), db, transactor
 }
 
-func deleteArticle(t *testing.T, db *gorm.DB, id int64) {
+func deleteArticle(t *testing.T, db *pgxpool.Pool, id int64) {
 	t.Helper()
 	if id == 0 {
 		return
 	}
-	if err := repository.Conn(context.Background(), db).Exec("DELETE FROM articles WHERE id = ?", id).Error; err != nil {
+	if _, err := repository.Conn(context.Background(), db).Exec(context.Background(), "DELETE FROM articles WHERE id = $1", id); err != nil {
 		t.Errorf("delete article %d: %v", id, err)
 	}
 }
