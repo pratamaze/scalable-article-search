@@ -151,3 +151,178 @@ Output asli `rg -n gorm --glob '*.go' .`:
 Keterangan port 5433 berasal dari instruksi tugas, bukan koneksi ulang.
 Cluster PostgreSQL 14 dan 17 host berstatus down menurut instruksi tugas.
 Tidak ada query ke port 5433. Tidak ada perubahan Fase 0–2.
+
+## 3.P3 — Penghapusan search_vec dan pengosongan dataset
+
+Tanggal: 2026-12-15. Seluruh query lewat TCP 127.0.0.1:5432/article.
+Ukuran aktual sebelum migration, sesudah DROP COLUMN, dan sesudah TRUNCATE:
+
+```text
+      stage       | heap_bytes | total_bytes | total_size 
+------------------+------------+-------------+------------
+ before migration | 7624196096 | 20368605184 | 19 GB
+(1 row)
+
+5/u drop_search_vec (15.180582ms)
+                                   Table "public.articles"
+   Column   |           Type           | Collation | Nullable |           Default            
+------------+--------------------------+-----------+----------+------------------------------
+ id         | bigint                   |           | not null | generated always as identity
+ author_id  | bigint                   |           | not null | 
+ title      | text                     |           | not null | 
+ body       | text                     |           | not null | 
+ created_at | timestamp with time zone |           | not null | now()
+ updated_at | timestamp with time zone |           | not null | now()
+Indexes:
+    "articles_pkey" PRIMARY KEY, btree (id)
+Foreign-key constraints:
+    "articles_author_id_fkey" FOREIGN KEY (author_id) REFERENCES authors(id)
+
+       stage       | heap_bytes | total_bytes | total_size 
+-------------------+------------+-------------+------------
+ after drop column | 7624196096 | 20368605184 | 19 GB
+(1 row)
+
+TRUNCATE TABLE
+     stage      | heap_bytes | total_bytes | total_size 
+----------------+------------+-------------+------------
+ after truncate |          0 |       16384 | 16 kB
+(1 row)
+
+ inet_server_port | current_database | articles | authors 
+------------------+------------------+----------+---------
+             5432 | article          |        0 |       0
+(1 row)
+
+```
+
+Migration baru: `000005_drop_search_vec.up.sql` dan pasangan down yang disalin
+persis dari `000004_add_search_vec_to_articles.up.sql`. Migration lama tidak
+diubah. TRUNCATE dijalankan langsung pada database, tidak dimasukkan ke migration.
+Pengurangan ukuran sesudah TRUNCATE berasal dari pengosongan seluruh dataset,
+bukan pengukuran penghematan DROP COLUMN saja.
+
+### Verifikasi 3.P3 — berhenti sebelum commit
+
+- `go build ./...`: exit 0.
+- `go vet ./...`: exit 0.
+- `go test ./...`: exit 0 (usecase cached; package lain tanpa unit test).
+- `make lint`: percobaan sandbox gagal memuat package (`no go files to analyze`).
+  Pengulangan di luar sandbox exit 0: formatting, vet, golangci-lint
+  (`0 issues.`), architecture lint (`OK - No warnings found`).
+- `go test -count=1 -tags=integration -v ./test/...` pada TCP 5432/article:
+  exit 1. Cuplikan output asli:
+
+```text
+=== RUN   TestArticleIntegrationCreateGetUpdate
+    article_test.go:25: create article: not_found: author 1
+--- FAIL: TestArticleIntegrationCreateGetUpdate (0.01s)
+--- PASS: TestArticleIntegrationTransactionRollback (0.01s)
+--- PASS: TestArticleIntegrationNestedTransactionRollback (0.01s)
+FAIL
+FAIL	github.com/pratamaze/scalable-search-engine/test	0.038s
+FAIL
+```
+
+Penyebab: test mengasumsikan author id=1 dari migration 000001; TRUNCATE
+menghapus author tersebut. Dua test rollback melaporkan PASS, tetapi log
+menunjukkan INSERT gagal dengan foreign key SQLSTATE 23503 sebelum rollback
+yang dimaksud diuji. Ini temuan test lama, tidak diperbaiki dalam 3.P3.
+CI fresh migration membuat Example Author; kegagalan di atas terjadi pada
+database lokal yang sudah di-TRUNCATE. Belum ada klaim hasil CI remote.
+
+Sesuai aturan berhenti saat gagal, commit 3.P3 ditunda. Menunggu keputusan
+untuk menyediakan fixture author sementara, mengulang integration test, lalu
+mengosongkan kedua tabel kembali menggunakan TRUNCATE yang diizinkan.
+Tidak ada perubahan kode Go atau konfigurasi CI.
+
+### Verifikasi ulang 3.P3 — fixture disetujui pengguna
+
+Tanggal: 2026-12-15. Pengguna mengizinkan satu INSERT sementara pada
+5432/article, integration test ulang, kemudian TRUNCATE kembali. Query:
+
+```sql
+INSERT INTO authors (id, name) OVERRIDING SYSTEM VALUE
+VALUES (1, 'Example Author') RETURNING id, name;
+```
+
+Output asli:
+
+```text
+ id |      name      
+----+----------------
+  1 | Example Author
+(1 row)
+
+INSERT 0 1
+```
+
+`go test -count=1 -tags=integration -v ./test/...`: exit 0, ketiga test lulus.
+Cuplikan output asli (baris status test):
+
+```text
+=== RUN   TestArticleIntegrationCreateGetUpdate
+--- PASS: TestArticleIntegrationCreateGetUpdate (0.01s)
+=== RUN   TestArticleIntegrationTransactionRollback
+--- PASS: TestArticleIntegrationTransactionRollback (0.01s)
+=== RUN   TestArticleIntegrationNestedTransactionRollback
+--- PASS: TestArticleIntegrationNestedTransactionRollback (0.01s)
+PASS
+ok  	github.com/pratamaze/scalable-search-engine/test	0.039s
+```
+
+Pada percobaan sebelumnya tanpa author 1, dua test rollback **lulus palsu
+karena FK**: INSERT gagal dengan SQLSTATE 23503 sebelum pengujian rollback
+yang dimaksud. Pada pengulangan dengan fixture, tidak ada error FK; pencarian
+setelah rollback mencatat artikel id 4, 5, dan 6 tidak ditemukan. Kode test
+tidak diubah; kelemahan assertion test lama dicatat sebagai temuan di luar
+lingkup 3.P3.
+
+Sesudah test, dijalankan:
+
+```sql
+TRUNCATE articles, authors RESTART IDENTITY;
+SELECT inet_server_port(), current_database(),
+       (SELECT count(*) FROM articles) AS articles,
+       (SELECT count(*) FROM authors) AS authors;
+```
+
+Output asli:
+
+```text
+TRUNCATE TABLE
+ inet_server_port | current_database | articles | authors 
+------------------+------------------+----------+---------
+             5432 | article          |        0 |       0
+(1 row)
+
+```
+
+### Pemeriksaan penyediaan author 1 di CI
+
+`.github/workflows/ci.yml` menyediakan service PostgreSQL 17-alpine dengan
+database `app`, lalu menjalankan langkah `Migrate database` sebelum
+`Integration tests`:
+
+```sh
+migrate -database "$DATABASE_URL" -path db/migrations up
+go test -tags=integration ./test/...
+```
+
+Pada database CI baru, migration `000001_create_table_authors.up.sql`
+membuat kolom `id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY`, kemudian:
+
+```sql
+INSERT INTO authors (name) VALUES ('Example Author');
+```
+
+INSERT pertama mendapatkan id 1. Migration berikutnya sampai 000005 tidak
+menghapus author itu; TRUNCATE lokal bukan bagian migration atau workflow.
+Jadi CI menyediakan author 1 melalui migration 000001, tanpa langkah fixture
+terpisah. Ini hasil inspeksi workflow/migration, bukan klaim menjalankan CI
+remote. Workflow, kode test, dan migration 000001–000004 tidak diubah.
+
+Build/vet/unit test/lint yang sudah lulus pada verifikasi sebelumnya tetap
+berlaku: tidak ada perubahan kode Go sejak pemeriksaan tersebut. Integration
+test ulang lulus dalam 0,039 detik. Kondisi akhir database: articles=0,
+authors=0, setelah TRUNCATE RESTART IDENTITY. Hambatan verifikasi 3.P3 selesai.
